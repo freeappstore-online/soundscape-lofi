@@ -125,17 +125,31 @@ export default function MixerWorkbench({ page, onNavigate }: MixerWorkbenchProps
     }
   });
 
+  // Phones (below Tailwind's sm breakpoint, 640px) always use a fixed 75% scale
+  // and hide the zoom buttons; the saved choice only applies on larger screens.
+  const [isMobile, setIsMobile] = useState<boolean>(() => window.matchMedia('(max-width: 639px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)');
+    const sync = () => setIsMobile(mq.matches);
+    mq.addEventListener('change', sync);
+    window.addEventListener('resize', sync);
+    return () => {
+      mq.removeEventListener('change', sync);
+      window.removeEventListener('resize', sync);
+    };
+  }, []);
+
   const handleSetZoom = useCallback((scale: number) => {
     setAppScale(scale);
     try {
       localStorage.setItem('soundscape_app_scale_v2', scale.toString());
     } catch {}
-    document.documentElement.style.fontSize = `${scale * 100}%`;
   }, []);
 
+  const effectiveScale = isMobile ? 0.75 : appScale;
   useEffect(() => {
-    handleSetZoom(appScale);
-  }, [appScale, handleSetZoom]);
+    document.documentElement.style.fontSize = `${effectiveScale * 100}%`;
+  }, [effectiveScale]);
 
   // Prevent background scrolling & support Escape key when timer modal is open
   useEffect(() => {
@@ -567,8 +581,8 @@ export default function MixerWorkbench({ page, onNavigate }: MixerWorkbenchProps
 
         {/* Zone 3: Primary Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 ml-auto shrink-0">
-          {/* Dynamic Zoom Toggle */}
-          <div className="flex items-center bg-[var(--paper-elevated)] p-0.5 rounded-lg border border-[var(--line)] text-[10px] sm:text-[11px] font-mono shrink-0">
+          {/* Dynamic Zoom Toggle (desktop/tablet only; phones are fixed at 75%) */}
+          <div className="hidden sm:flex items-center bg-[var(--paper-elevated)] p-0.5 rounded-lg border border-[var(--line)] text-[10px] sm:text-[11px] font-mono shrink-0">
             <span className="hidden md:inline px-1.5 text-[10px] text-[var(--ink-muted)] font-semibold select-none">
               Zoom:
             </span>

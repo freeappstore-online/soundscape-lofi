@@ -98,7 +98,7 @@ function AppNav({ items, currentPath, onNavigate }: ShellNavContext) {
                 e.preventDefault();
                 onNavigate(item.href);
               }}
-              className="flex min-h-11 items-center justify-center whitespace-nowrap rounded-sm px-2 text-[0.9rem] font-semibold text-muted no-underline hover:bg-line hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
+              className="flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-sm px-2 text-[0.9rem] font-semibold text-muted no-underline hover:bg-line hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
             >
               {item.label}
             </a>
