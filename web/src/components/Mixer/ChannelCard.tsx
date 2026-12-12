@@ -22,8 +22,7 @@ import {
   Train,
   Music,
   Brain,
-  ChevronDown,
-  ChevronUp,
+  SlidersHorizontal,
   Cpu,
   Moon
 } from 'lucide-react';
@@ -129,6 +128,7 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
     }, 1200);
   };
 
+  const hasOptions = ['thunder', 'binaural', 'solfeggio_528', 'gamma_pulse', 'delta_sleep'].includes(channel.id);
   const isAudible = channel.volume > 0 && !channel.muted && !isSoloedByOther;
   const panLabel = channel.pan === 0 
     ? 'Center' 
@@ -203,6 +203,21 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
             >
               {channel.muted ? <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
             </button>
+            {hasOptions && (
+              <button
+                onClick={() => setShowOptions(!showOptions)}
+                aria-expanded={showOptions}
+                aria-label={`${showOptions ? 'Hide' : 'Show'} ${channel.name} options`}
+                title={`${showOptions ? 'Hide' : 'Show'} ${channel.name} options`}
+                className={`w-6 h-6 sm:w-7 sm:h-7 rounded-md sm:rounded-lg transition flex items-center justify-center border ${
+                  showOptions
+                    ? 'bg-[var(--accent)]/15 text-[var(--accent)] border-[var(--accent)]/40'
+                    : 'bg-[var(--paper-elevated)] text-[var(--ink-muted)] hover:text-[var(--ink)] border-[var(--line)]'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -252,8 +267,11 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
       {/* Special Channel Extensions */}
 
       {/* 1. Thunder Strike Trigger & Acoustic Controls */}
-      {channel.id === 'thunder' && (
-        <div className="mt-2 pt-1.5 sm:mt-3.5 sm:pt-2.5 border-t border-[var(--line)] space-y-1.5 sm:space-y-2">
+      {channel.id === 'thunder' && showOptions && (
+        <div className="mt-2 pt-1.5 sm:mt-3.5 sm:pt-2.5 border-t border-[var(--line)]">
+
+          {showOptions && (
+          <div className="mt-2 space-y-1.5 sm:space-y-2">
           {/* Mode Selector */}
           <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono">
             <span className="text-[var(--ink-muted)]">Strike Mode</span>
@@ -301,19 +319,14 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
             </span>
             <span>{isAudible ? 'Auto: 18s-42s' : '0% Vol'}</span>
           </div>
+          </div>
+          )}
         </div>
       )}
 
       {/* 2. Binaural Beats Specific Controls Toggle */}
-      {channel.id === 'binaural' && (
+      {channel.id === 'binaural' && showOptions && (
         <div className="mt-2 pt-1.5 sm:mt-3.5 sm:pt-2.5 border-t border-[var(--line)]">
-          <button
-            onClick={() => setShowOptions(!showOptions)}
-            className="w-full flex items-center justify-between text-[11px] sm:text-xs text-[var(--accent)] font-bold hover:underline"
-          >
-            <span>Wave Tuning ({channel.customOptions?.binauralBeat || 10}Hz)</span>
-            {showOptions ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-          </button>
 
           {showOptions && (
             <div className="mt-2 space-y-2 p-2 bg-[var(--paper-elevated)] rounded-xl text-[11px] sm:text-xs border border-[var(--line)]">
@@ -379,13 +392,10 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
       )}
 
       {/* 3. Solfeggio 528Hz Controls Toggle */}
-      {channel.id === 'solfeggio_528' && (
+      {channel.id === 'solfeggio_528' && showOptions && (
         <div className="mt-2 pt-1.5 sm:mt-3.5 sm:pt-2.5 border-t border-[var(--line)]">
-          <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-[var(--ink-muted)] mb-1">
-            <span>Solfeggio Tone:</span>
-            <span className="text-emerald-400 font-bold">{channel.customOptions?.solfeggioFreq || 528}Hz</span>
-          </div>
-          <div className="grid grid-cols-4 gap-1">
+          {showOptions && (
+          <div className="mt-2 grid grid-cols-4 gap-1">
             {[174, 396, 432, 528].map(f => (
               <button
                 key={f}
@@ -402,17 +412,15 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
               </button>
             ))}
           </div>
+          )}
         </div>
       )}
 
       {/* 4. Gamma Pulse 40Hz Controls */}
-      {channel.id === 'gamma_pulse' && (
+      {channel.id === 'gamma_pulse' && showOptions && (
         <div className="mt-2 pt-1.5 sm:mt-3.5 sm:pt-2.5 border-t border-[var(--line)]">
-          <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-[var(--ink-muted)] mb-1">
-            <span>Gamma Rate:</span>
-            <span className="text-violet-400 font-bold">{channel.customOptions?.gammaPulseRate || 40}Hz</span>
-          </div>
-          <div className="grid grid-cols-3 gap-1">
+          {showOptions && (
+          <div className="mt-2 grid grid-cols-3 gap-1">
             {[38, 40, 43.2].map(r => (
               <button
                 key={r}
@@ -429,12 +437,15 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
               </button>
             ))}
           </div>
+          )}
         </div>
       )}
 
       {/* 5. Delta Sleep Sync 1.8Hz Controls */}
-      {channel.id === 'delta_sleep' && (
-        <div className="mt-2 pt-1.5 sm:mt-3.5 sm:pt-2.5 border-t border-[var(--line)] text-[10px] sm:text-[11px] font-mono space-y-1">
+      {channel.id === 'delta_sleep' && showOptions && (
+        <div className="mt-2 pt-1.5 sm:mt-3.5 sm:pt-2.5 border-t border-[var(--line)]">
+          {showOptions && (
+          <div className="mt-2 text-[10px] sm:text-[11px] font-mono space-y-1">
           <div className="flex items-center justify-between text-indigo-300 font-semibold">
             <span className="flex items-center gap-1">
               <Moon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-indigo-400" />
@@ -449,6 +460,8 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
             <span>Δ 1.8 Hz</span>
             <span>R: 109.8 Hz</span>
           </div>
+          </div>
+          )}
         </div>
       )}
     </div>
