@@ -730,6 +730,8 @@ export default function MixerWorkbench({ page, onNavigate }: MixerWorkbenchProps
             customMixes={customMixes}
             channels={channels}
             activeMixId={activeMixId}
+            isPlaying={isPlaying}
+            onTogglePlay={handleTogglePlay}
             onSaveCurrentMix={handleSaveMix}
             onLoadCustomMix={handleLoadCustomMix}
             onDeleteCustomMix={handleDeleteCustomMix}

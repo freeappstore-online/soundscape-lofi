@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { BookmarkPlus, Play, Trash2, Bookmark, SlidersHorizontal } from 'lucide-react';
+import { BookmarkPlus, Play, Pause, Trash2, Bookmark, SlidersHorizontal } from 'lucide-react';
 import { CustomMix, SoundChannelState } from '../../types/soundscape';
 
 interface SavedMixesProps {
   customMixes: CustomMix[];
   channels: SoundChannelState[];
   activeMixId: string | null;
+  isPlaying: boolean;
+  onTogglePlay: () => void;
   onSaveCurrentMix: (name: string) => void;
   onLoadCustomMix: (mix: CustomMix) => void;
   onDeleteCustomMix: (id: string) => void;
@@ -17,6 +19,8 @@ export const SavedMixes: React.FC<SavedMixesProps> = ({
   customMixes,
   channels,
   activeMixId,
+  isPlaying,
+  onTogglePlay,
   onSaveCurrentMix,
   onLoadCustomMix,
   onDeleteCustomMix,
@@ -113,6 +117,7 @@ export const SavedMixes: React.FC<SavedMixesProps> = ({
           {customMixes.map(mix => {
             const layers = Object.entries(mix.channels).filter(([, v]) => v.volume > 0 && !v.muted);
             const isActive = activeMixId === mix.id;
+            const isActivePlaying = isActive && isPlaying;
             return (
               <li
                 key={mix.id}
@@ -125,6 +130,11 @@ export const SavedMixes: React.FC<SavedMixesProps> = ({
                     <p className="font-bold text-sm text-[var(--ink)] truncate">{mix.name}</p>
                     <p className="text-[11px] font-mono text-[var(--ink-muted)]">
                       Saved {new Date(mix.createdAt).toLocaleDateString()}
+                      {isActive && (
+                        <span className="text-[var(--accent)] font-semibold">
+                          {' · '}{isActivePlaying ? 'Now playing' : 'Paused'}
+                        </span>
+                      )}
                     </p>
                   </div>
                   <button
@@ -144,15 +154,20 @@ export const SavedMixes: React.FC<SavedMixesProps> = ({
                 </p>
                 <button
                   type="button"
-                  onClick={() => onLoadCustomMix(mix)}
+                  onClick={() => (isActive ? onTogglePlay() : onLoadCustomMix(mix))}
+                  aria-label={isActivePlaying ? `Pause ${mix.name}` : isActive ? `Resume ${mix.name}` : `Load and play ${mix.name}`}
                   className={`mt-auto min-h-[44px] flex items-center justify-center gap-2 rounded-lg text-sm font-bold transition border ${
-                    isActive
+                    isActivePlaying
                       ? `bg-[var(--accent)] ${accentTextClass} border-[var(--accent)]`
+                      : isActive
+                      ? 'bg-[var(--paper-elevated)] text-[var(--accent)] border-[var(--accent)]'
                       : 'bg-[var(--paper-elevated)] text-[var(--ink)] border-[var(--line)] hover:border-[var(--accent)]'
                   }`}
                 >
-                  <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-                  {isActive ? 'Playing' : 'Load & play'}
+                  {isActivePlaying
+                    ? <Pause className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                    : <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />}
+                  {isActivePlaying ? 'Pause' : isActive ? 'Resume' : 'Load & play'}
                 </button>
               </li>
             );
