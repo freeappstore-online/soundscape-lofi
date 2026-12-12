@@ -1,11 +1,8 @@
 import React, { useState } from 'react';
-import { CuratedPreset, CustomMix } from '../../types/soundscape';
+import { CuratedPreset } from '../../types/soundscape';
 import { MarqueeText } from '../Common/MarqueeText';
 import { ProtocolDetailModal } from './ProtocolDetailModal';
 import { 
-  Sparkles, 
-  BookmarkPlus, 
-  Trash2, 
   Brain, 
   Compass, 
   Share2, 
@@ -169,32 +166,15 @@ export const NEURO_PROTOCOLS: CuratedPreset[] = [
 interface PresetSelectorProps {
   activePresetId: string | null;
   onSelectPreset: (preset: CuratedPreset) => void;
-  onSaveCurrentMix: (name: string) => void;
-  customMixes: CustomMix[];
-  onLoadCustomMix: (mix: CustomMix) => void;
-  onDeleteCustomMix: (id: string) => void;
 }
 
 export const PresetSelector: React.FC<PresetSelectorProps> = ({
   activePresetId,
-  onSelectPreset,
-  onSaveCurrentMix,
-  customMixes,
-  onLoadCustomMix,
-  onDeleteCustomMix
+  onSelectPreset
 }) => {
   const [activeTab, setActiveTab] = useState<'neuro' | 'environments'>('neuro');
-  const [isSaving, setIsSaving] = useState(false);
-  const [newMixName, setNewMixName] = useState('');
   const [shareFeedback, setShareFeedback] = useState(false);
   const [inspectPreset, setInspectPreset] = useState<CuratedPreset | null>(null);
-
-  const handleSave = () => {
-    if (!newMixName.trim()) return;
-    onSaveCurrentMix(newMixName.trim());
-    setNewMixName('');
-    setIsSaving(false);
-  };
 
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -234,23 +214,6 @@ export const PresetSelector: React.FC<PresetSelectorProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          {!isSaving ? (
-            <button
-              onClick={() => setIsSaving(true)}
-              className="text-[11px] sm:text-xs font-bold text-[var(--accent)] hover:underline flex items-center gap-1 sm:gap-1.5"
-            >
-              <BookmarkPlus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span>Save Mix</span>
-            </button>
-          ) : (
-            <button
-              onClick={() => setIsSaving(false)}
-              className="text-[11px] sm:text-xs text-[var(--ink-muted)] hover:text-[var(--ink)]"
-            >
-              Cancel
-            </button>
-          )}
-
           <button
             onClick={handleShare}
             className="text-[11px] sm:text-xs text-[var(--ink-muted)] hover:text-[var(--accent)] flex items-center gap-1 sm:gap-1.5 font-mono transition px-2 py-1 rounded-lg bg-[var(--paper-elevated)] border border-[var(--line)]"
@@ -346,56 +309,6 @@ export const PresetSelector: React.FC<PresetSelectorProps> = ({
           );
         })}
       </div>
-
-      {/* Save Input Bar */}
-      {isSaving && (
-        <div className="flex gap-2 p-3 bg-[var(--paper-elevated)] rounded-xl border border-[var(--line)]">
-          <input
-            type="text"
-            placeholder="Name your custom mix (e.g. Deep Focus Flow, Rain & Warm Hearth)..."
-            value={newMixName}
-            onChange={e => setNewMixName(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && handleSave()}
-            className="flex-1 text-xs px-3.5 py-2 bg-[var(--paper-card)] border border-[var(--line)] rounded-lg text-white outline-none"
-            autoFocus
-          />
-          <button
-            onClick={handleSave}
-            className="px-5 py-2 bg-[var(--accent)] text-slate-950 font-bold text-xs rounded-lg hover:opacity-90 transition"
-          >
-            Save Mix
-          </button>
-        </div>
-      )}
-
-      {/* Saved Custom Mixes Row */}
-      {customMixes.length > 0 && (
-        <div className="pt-3 border-t border-[var(--line)] flex items-center gap-2 overflow-x-auto scrollbar-none">
-          <span className="text-[11px] font-mono text-[var(--ink-muted)] uppercase font-semibold shrink-0">
-            Custom Saved ({customMixes.length}):
-          </span>
-          {customMixes.map(mix => (
-            <div
-              key={mix.id}
-              className="flex items-center gap-2 p-1.5 pl-3 rounded-xl bg-[var(--paper-elevated)] border border-[var(--line)] text-xs shrink-0 hover:border-slate-500 transition"
-            >
-              <button
-                onClick={() => onLoadCustomMix(mix)}
-                className="font-bold text-[var(--ink)] hover:text-[var(--accent)] transition text-xs"
-              >
-                {mix.name}
-              </button>
-              <button
-                onClick={() => onDeleteCustomMix(mix.id)}
-                className="p-1 text-slate-500 hover:text-rose-400 rounded transition"
-                title="Delete mix"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
 
       {/* Protocol Dossier / Scientific Rationale Drawer Modal */}
       <ProtocolDetailModal

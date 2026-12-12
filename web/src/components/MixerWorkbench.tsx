@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
+import { PageHeader } from '@freeappstore/sdk/ui';
 import { soundScapeEngine } from '../audio/SoundScapeEngine';
 import { 
   SoundChannelState, 
@@ -14,6 +15,7 @@ import { ChannelCard } from './Mixer/ChannelCard';
 import { MasterControls } from './Mixer/MasterControls';
 import { PresetSelector, CURATED_ENVIRONMENTS, NEURO_PROTOCOLS } from './Presets/PresetSelector';
 import { FocusSleepTimer } from './Timers/FocusSleepTimer';
+import { SavedMixes } from './Presets/SavedMixes';
 import { 
   Headphones, 
   Moon, 
@@ -26,8 +28,17 @@ import {
   CloudRain,
   Coffee,
   Brain,
-  Layers
+  Layers,
+  BookmarkPlus
 } from 'lucide-react';
+
+export type WorkbenchPage = 'mixer' | 'presets' | 'mixes';
+
+interface MixerWorkbenchProps {
+  /** Which section to show; null while another route (Profile) is in front. */
+  page: WorkbenchPage | null;
+  onNavigate: (href: string) => void;
+}
 
 const INITIAL_23_CHANNELS: SoundChannelState[] = [
   // [NOISE & DRONES] (6)
@@ -63,13 +74,14 @@ const INITIAL_23_CHANNELS: SoundChannelState[] = [
   { id: 'delta_sleep', name: 'Delta Sleep Sync (1.8Hz)', category: 'neuro', icon: 'Moon', description: '1.8Hz slow-wave delta carrier to stimulate restorative NREM deep sleep', volume: 0, pan: 0, muted: false, solo: false, active: false, color: '#6366f1' }
 ];
 
-export default function MixerWorkbench() {
+export default function MixerWorkbench({ page, onNavigate }: MixerWorkbenchProps) {
   const [channels, setChannels] = useState<SoundChannelState[]>(INITIAL_23_CHANNELS);
   const [selectedCategory, setSelectedCategory] = useState<'all' | ChannelCategory>('all');
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [masterVolume, setMasterVolume] = useState<number>(0.8);
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [activePresetId, setActivePresetId] = useState<string | null>('deep_focus');
+  const [activeMixId, setActiveMixId] = useState<string | null>(null);
   const [visualizerMode, setVisualizerMode] = useState<VisualizerMode>('wave');
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [showTimerModal, setShowTimerModal] = useState<boolean>(false);
@@ -269,6 +281,7 @@ export default function MixerWorkbench() {
       return next;
     });
     setActivePresetId(null);
+    setActiveMixId(null);
   };
 
   // Channel pan change
@@ -339,6 +352,7 @@ export default function MixerWorkbench() {
   // Apply a curated preset
   const handleSelectPreset = async (preset: CuratedPreset) => {
     setActivePresetId(preset.id);
+    setActiveMixId(null);
     
     if (!isPlaying) {
       await soundScapeEngine.start();
@@ -418,6 +432,7 @@ export default function MixerWorkbench() {
 
     const updated = [newMix, ...customMixes];
     setCustomMixes(updated);
+    setActiveMixId(newMix.id);
     try {
       localStorage.setItem('soundscape_custom_mixes', JSON.stringify(updated));
     } catch {}
@@ -430,6 +445,7 @@ export default function MixerWorkbench() {
       setIsPlaying(true);
     }
     setActivePresetId(null);
+    setActiveMixId(mix.id);
 
     setChannels(prev => {
       const next = prev.map(c => {
@@ -476,6 +492,7 @@ export default function MixerWorkbench() {
       return next;
     });
     setActivePresetId(null);
+    setActiveMixId(null);
   };
 
   const hasSolo = channels.some(c => c.solo);
@@ -653,7 +670,36 @@ export default function MixerWorkbench() {
 
       {/* 3. Main Viewport & Channels Grid */}
       <main className="flex-1 p-2 sm:p-4 lg:p-6 space-y-2.5 sm:space-y-4 max-w-7xl mx-auto w-full">
-        {/* Master Transport Controls */}
+        {page === 'mixer' && (
+          <PageHeader
+            title="Mixer"
+            description="Shape your soundscape channel by channel."
+            actions={
+              <button
+                type="button"
+                onClick={() => onNavigate('/mixes')}
+                className="min-h-[44px] flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--line)] bg-[var(--paper-elevated)] text-[var(--ink)] hover:border-[var(--accent)] transition"
+              >
+                <BookmarkPlus className="w-4 h-4" aria-hidden="true" />
+                Save this mix
+              </button>
+            }
+          />
+        )}
+        {page === 'presets' && (
+          <PageHeader
+            title="Presets"
+            description="One tap sets every channel. Tap Dossier on a card for the reasoning behind it."
+          />
+        )}
+        {page === 'mixes' && (
+          <PageHeader
+            title="Saved Mixes"
+            description="Your own mixes, stored on this device."
+          />
+        )}
+
+        {/* Master Transport Controls (on every section) */}
         <MasterControls
           isPlaying={isPlaying}
           onTogglePlay={handleTogglePlay}
@@ -672,16 +718,27 @@ export default function MixerWorkbench() {
           activeCount={activeCount}
         />
 
-        {/* 1-Click Mood Presets & Neuro-Protocols */}
-        <PresetSelector
-          activePresetId={activePresetId}
-          onSelectPreset={handleSelectPreset}
-          onSaveCurrentMix={handleSaveMix}
-          customMixes={customMixes}
-          onLoadCustomMix={handleLoadCustomMix}
-          onDeleteCustomMix={handleDeleteCustomMix}
-        />
+        {page === 'presets' && (
+          <PresetSelector
+            activePresetId={activePresetId}
+            onSelectPreset={handleSelectPreset}
+          />
+        )}
 
+        {page === 'mixes' && (
+          <SavedMixes
+            customMixes={customMixes}
+            channels={channels}
+            activeMixId={activeMixId}
+            onSaveCurrentMix={handleSaveMix}
+            onLoadCustomMix={handleLoadCustomMix}
+            onDeleteCustomMix={handleDeleteCustomMix}
+            onOpenMixer={() => onNavigate('/')}
+            accentTextClass={activeAccentText}
+          />
+        )}
+
+        {page === 'mixer' && (<>
         {/* Channel Categories Filter Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 sm:pt-2">
           <div className="flex items-center gap-1 bg-[var(--paper-card)] p-1 rounded-xl border border-[var(--line)] overflow-x-auto scrollbar-none max-w-full">
@@ -764,6 +821,7 @@ export default function MixerWorkbench() {
             />
           ))}
         </div>
+        </>)}
       </main>
 
       {/* 4. Timer Overlay Drawer Modal */}
