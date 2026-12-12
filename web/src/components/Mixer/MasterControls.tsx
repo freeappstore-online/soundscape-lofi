@@ -122,7 +122,7 @@ export const MasterControls: React.FC<MasterControlsProps> = ({
             onTouchStart={handleTouchUnlock}
             className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer"
           />
-          <span className="text-[10px] sm:text-[11px] font-mono-tabular text-[var(--ink-muted)] w-7 sm:w-8 text-right">
+          <span className="shrink-0 whitespace-nowrap text-[10px] sm:text-[11px] font-mono-tabular text-[var(--ink-muted)] min-w-7 sm:min-w-8 text-right">
             {isMuted ? '0%' : `${Math.round(masterVolume * 100)}%`}
           </span>
         </div>

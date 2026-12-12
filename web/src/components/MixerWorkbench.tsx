@@ -743,7 +743,7 @@ export default function MixerWorkbench({ page, onNavigate }: MixerWorkbenchProps
         {page === 'mixer' && (<>
         {/* Channel Categories Filter Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 sm:pt-2">
-          <div className="flex items-center gap-1 bg-[var(--paper-card)] p-1 rounded-xl border border-[var(--line)] overflow-x-auto scrollbar-none max-w-full">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 bg-[var(--paper-card)] p-1 rounded-xl border border-[var(--line)] sm:overflow-x-auto scrollbar-none max-w-full">
             <button
               onClick={() => setSelectedCategory('all')}
               className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 ${
