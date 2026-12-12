@@ -636,7 +636,7 @@ export default function MixerWorkbench({ page, onNavigate }: MixerWorkbenchProps
               }`}
             >
               <Timer className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline whitespace-nowrap">Focus Timers</span>
+              <span className="whitespace-nowrap">Focus Timers</span>
             </button>
             {showTimerModal && (
               <div 
